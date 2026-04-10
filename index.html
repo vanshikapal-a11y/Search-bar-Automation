@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Search Bar UI</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: Arial, sans-serif;
+}
+
+/* 🔥 Top Center Position */
+.search-box {
+    position: absolute;
+    top: 20px;              /* distance from top */
+    left: 50%;
+    transform: translateX(-50%);
+    
+    width: 60px;
+    height: 60px;
+    transition: 0.5s;
+}
+
+/* Container */
+.search-box {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    transition: 0.5s;
+}
+
+/* Expand */
+.search-box.active {
+    width: 300px;
+    max-width: 90vw;
+}
+
+/* Input */
+.search-box input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    padding: 0 70px 0 20px;
+    border-radius: 50px;
+    font-size: 16px;
+    background: linear-gradient(145deg, #1e293b, #020617);
+    color: white;
+
+    box-shadow: 
+        inset 4px 4px 10px #020617,
+        inset -4px -4px 10px #1e293b,
+        0 10px 25px rgba(0,0,0,0.5);
+
+    opacity: 0;
+    transition: 0.5s;
+}
+
+.search-box.active input {
+    opacity: 1;
+}
+
+/* Button */
+.search-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(145deg, #38bdf8, #0ea5e9);
+    border-radius: 50%;
+    cursor: pointer;
+
+    box-shadow: 
+        0 5px 15px rgba(0,0,0,0.5),
+        inset 2px 2px 5px rgba(255,255,255,0.2);
+
+    transition: 0.3s;
+}
+
+.search-btn:hover {
+    transform: scale(1.1) rotate(10deg);
+}
+
+/* Icon */
+.search-btn::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    border: 3px solid white;
+    border-radius: 50%;
+    position: absolute;
+    top: 18px;
+    left: 18px;
+}
+
+.search-btn::after {
+    content: '';
+    width: 10px;
+    height: 3px;
+    background: white;
+    position: absolute;
+    transform: rotate(45deg);
+    top: 35px;
+    left: 35px;
+}
+
+/* 🔥 Translucent Effect */
+.search-box.translucent input {
+    opacity: 0.3;
+    backdrop-filter: blur(6px);
+    filter: blur(1px);
+}
+
+.search-box.translucent .search-btn {
+    opacity: 0.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="search-box" id="box">
+    <input type="text" placeholder="Type here..." id="input">
+    <div class="search-btn" id="btn"></div>
+</div>
+
+<script>
+const box = document.getElementById('box');
+const btn = document.getElementById('btn');
+const input = document.getElementById('input');
+
+// Expand button
+btn.onclick = () => {
+    box.classList.toggle('active');
+    input.focus();
+};
+
+// Enter press
+input.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        e.preventDefault();
+
+        let value = input.value.trim();
+        console.log("Sending:", value);
+
+        // ✅ Translucent ON
+        box.classList.add("translucent");
+
+        fetch("http://127.0.0.1:5000/run", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ query: value })
+        })
+        .then(res => res.json())
+        .then(data => console.log("Response:", data))
+        .catch(err => console.error("Error:", err));
+    }
+});
+
+// Focus pe normal
+input.addEventListener("focus", () => {
+    box.classList.remove("translucent");
+});
+</script>
+
+</body>
+</html>
